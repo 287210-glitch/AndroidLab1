@@ -1,0 +1,57 @@
+package com.example.lab4
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.lab4.databinding.ActivityMainBinding
+import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.button.setOnClickListener {
+            Toast.makeText(this, "Rzuciłeś monetą", Toast.LENGTH_SHORT).show()
+            binding.button.setOnClickListener {
+                Toast.makeText(this, "Rzuciłeś monetami!", Toast.LENGTH_SHORT).show()
+                val wynik1 = (1..2).random()
+                val wynik2 = (1..2).random()
+
+                binding.imageMoneta.animate().apply {
+                    duration = 500
+                    rotationXBy(1080f)
+                    translationY(-200f)
+                }.withEndAction {
+                    if (wynik1 == 1) binding.imageMoneta.setImageResource(R.drawable.zl_tyl)
+                    else binding.imageMoneta.setImageResource(R.drawable.zl_przod)
+
+                    binding.imageMoneta.animate().apply { duration = 300; translationY(0f) }
+                        .start()
+                }.start()
+                binding.imageMoneta2.animate().apply {
+                    duration = 500
+                    rotationXBy(1080f)
+                    translationY(-200f)
+                }.withEndAction {
+                    if (wynik2 == 1) binding.imageMoneta2.setImageResource(R.drawable.dwa_tyl)
+                    else binding.imageMoneta2.setImageResource(R.drawable.dwa_przod)
+
+                    val nazwa1 = if (wynik1 == 1) "Orła" else "Reszkę"
+                    val nazwa2 = if (wynik2 == 1) "Orła" else "Reszkę"
+
+                    binding.wynik.text = "Wyrzuciłeś $nazwa1 i $nazwa2"
+
+                    binding.imageMoneta2.animate().apply { duration = 300; translationY(0f) }
+                        .start()
+                }.start()
+            }
+        }
+    }
+}
