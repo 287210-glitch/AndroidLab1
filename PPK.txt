@@ -1,0 +1,55 @@
+package com.example.myapplication
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.myapplication.databinding.ActivityMainBinding
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.oblicz.setOnClickListener{
+            val pensjaStr = binding.pensja.editText?.text.toString().trim()
+            val pracownikStr = binding.pracownik.editText?.text.toString().trim()
+            val pracodawcaStr = binding.pracodawca.editText?.text.toString().trim()
+            val lataStr = binding.lata.editText?.text.toString().trim()
+            if (pensjaStr.isEmpty() || pracownikStr.isEmpty() || pracodawcaStr.isEmpty() || lataStr.isEmpty()) {
+                Toast.makeText(this, "Wpisz wszystkie dane", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val pensja = pensjaStr.toDouble()
+            val pracownikPct = pracownikStr.toDouble()
+            val pracodawcaPct = pracodawcaStr.toDouble()
+            val lata = lataStr.toInt()
+
+            if (pensja <= 0 || lata <= 0) {
+                Toast.makeText(this, "Pensja i lata muszą być większe od 0", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val miesiecznaSkladka = pensja * ((pracownikPct + pracodawcaPct) / 100.0)
+            var sumaOszczednosci = 0.0
+            val rocznaStopaZwrotu = 0.03
+
+            for (i in 1..lata) {
+                sumaOszczednosci += (miesiecznaSkladka * 12)
+                if(binding.cbDoplaty.isChecked) {
+                    sumaOszczednosci += 240.0
+                    sumaOszczednosci *= (1 + rocznaStopaZwrotu)
+                }
+            }
+            val miesiecznaWyplata = sumaOszczednosci / 120.0
+            val sSuma = String.format("%.2f", sumaOszczednosci)
+            val sWyplata = String.format("%.2f", miesiecznaWyplata)
+            binding.wynik.text = "Zgromadzona kwota:\n$sSuma PLN\n\nMiesięczna wypłata (10 lat):\n$sWyplata PLN"
+            Toast.makeText(this, "Obliczono oszczędności ", Toast.LENGTH_SHORT).show()
+         }
+
+        }
+    }
